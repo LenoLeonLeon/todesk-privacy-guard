@@ -127,7 +127,12 @@ try {
     $files = @(Get-ChildItem -LiteralPath $packageRoot -Recurse -File | Sort-Object FullName)
     $manifest = [System.Collections.Generic.List[string]]::new()
     foreach ($f in $files) {
-        $rel = $f.FullName.Substring($packageRoot.Length).TrimStart('\')
+        # Path-agnostic: never rely on Substring over the staging root. On some hosts
+        # (e.g. GitHub runners whose TEMP lives on D:\a\_temp) the provider can hand
+        # back FullName strings whose prefix length does not match $packageRoot.Length,
+        # which silently truncates the manifest path (observed: "0.0\tools\...") and
+        # makes every later hash check fail. GetRelativePath has no such assumption.
+        $rel = [System.IO.Path]::GetRelativePath($packageRoot, $f.FullName)
         $hash = (Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash
         $manifest.Add(('{0} {1,9}  {2}' -f $hash, $f.Length, $rel))
     }
@@ -174,6 +179,8 @@ try {
         if ($l -match '^([0-9A-F]{64})\s+\d+\s+(.+)$') {
             $expect = $Matches[1]
             $rel    = $Matches[2].Trim()
+            # defensive: drop a leading "<packageName>\" if the manifest ever carries it
+            if ($rel -like "$packageName\*") { $rel = $rel.Substring($packageName.Length + 1) }
             $p      = Join-Path (Join-Path $verifyDir $packageName) ($rel -replace '/', '\')
             if (Test-Path -LiteralPath $p) {
                 $checked++
@@ -187,6 +194,11 @@ try {
             }
             else {
                 $bad++
+                if ($bad -le 3) {
+                    Write-Host "[build] first failing manifest line : $l" -ForegroundColor Yellow
+                    Write-Host "[build] resolved path               : $p" -ForegroundColor Yellow
+                    Write-Host "[build] verify root                 : $verifyDir\$packageName" -ForegroundColor Yellow
+                }
                 Write-Host "[build] MISSING: $rel" -ForegroundColor Red
             }
         }

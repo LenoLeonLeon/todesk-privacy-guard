@@ -6,6 +6,13 @@ on:
   push:
     tags:
       - 'v*'
+  # manual runs: build + verify the package without touching any Release
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
 
 # softprops/action-gh-release 需要写 Release 的权限
 permissions:
@@ -31,7 +38,10 @@ jobs:
       - name: Build zip package
         shell: pwsh
         run: |
-          pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/build-package.ps1 -Version $env:GITHUB_REF_NAME -OutputDir dist
+          $v = '${{ inputs.version }}'
+          if (-not $v) { $v = $env:GITHUB_REF_NAME }
+          "building version = $v"
+          pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/build-package.ps1 -Version $v -OutputDir dist
 
       - name: Verify the zip is not empty
         shell: pwsh
@@ -50,6 +60,7 @@ jobs:
           retention-days: 30
 
       - name: Create or update GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*.zip
