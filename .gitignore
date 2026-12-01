@@ -1,0 +1,38 @@
+# ---- 运行时产物：日志、PID、台账、状态 --------------------------------
+*.log
+*.log.*
+*.pid
+device-state.json
+status.json
+
+# ---- 本机学习结果：每台机器各自生成，绝不能进仓库 ---------------------
+# session-baseline.json      = 检测器学到的会话基线（进程名/端点/窗口键）
+# todesk-privacy.expected.json = 钉住的"应锁设备台数"
+# 把这两个提交上去，会让别人的机器判定错误。
+session-baseline.json
+todesk-privacy.expected.json
+
+# ---- 测试 / 验收 / 临时目录 -------------------------------------------
+acceptance-*/
+dist-selftest/
+.tmp*/
+*.tmp
+
+# ---- 构建产物 ---------------------------------------------------------
+# 发布包由 scripts/build-package.ps1 生成，并在 Release 里分发，不进版本库。
+*.zip
+dist/
+dist-*/
+out/
+
+# ---- 编辑器 / 系统 ----------------------------------------------------
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# ---- 注意：docs/images/*.png 是文档资产，必须提交 ---------------------
+# 不要在这里忽略 *.png —— README 引用了 docs/images/overlay.png。

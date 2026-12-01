@@ -1,0 +1,62 @@
+name: Release
+
+# 打一个 v* 标签时：把 tools/ 打包成 zip，并创建（或更新）对应的 Release。
+# 维护者也可以在本地跑 scripts/build-package.ps1 得到同一个 zip。
+on:
+  push:
+    tags:
+      - 'v*'
+
+# softprops/action-gh-release 需要写 Release 的权限
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build package and publish release
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Show interpreter and tag
+        shell: pwsh
+        run: |
+          $PSVersionTable.PSVersion.ToString()
+          "tag = $env:GITHUB_REF_NAME"
+
+      - name: Build zip package
+        shell: pwsh
+        run: |
+          pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/build-package.ps1 -Version $env:GITHUB_REF_NAME -OutputDir dist
+
+      - name: Verify the zip is not empty
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem -Path dist -Filter *.zip | Select-Object -First 1
+          if (-not $zip) { throw 'no zip was produced in dist/' }
+          "package = $($zip.Name)  bytes = $($zip.Length)"
+          if ($zip.Length -lt 30000) { throw "zip looks too small ($($zip.Length) bytes) - packaging probably failed" }
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ github.ref_name }}
+          path: dist/*.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Create or update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          name: ToDesk Privacy Guard ${{ github.ref_name }}
+          generate_release_notes: true
+          draft: false
+          prerelease: false
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
