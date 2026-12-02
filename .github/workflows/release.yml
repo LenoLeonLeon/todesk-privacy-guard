@@ -1,7 +1,7 @@
 name: Release
 
-# 打一个 v* 标签时：把 tools/ 打包成 zip，并创建（或更新）对应的 Release。
-# 维护者也可以在本地跑 scripts/build-package.ps1 得到同一个 zip。
+# On a v* tag: package tools/ into a zip and create (or update) the matching Release.
+# Maintainers can also run scripts/build-package.ps1 locally to get the same zip.
 on:
   push:
     tags:
@@ -14,7 +14,7 @@ on:
         required: true
         default: 'v1.0.0'
 
-# softprops/action-gh-release 需要写 Release 的权限
+# softprops/action-gh-release needs permission to write Releases
 permissions:
   contents: write
 

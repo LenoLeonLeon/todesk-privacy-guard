@@ -1,105 +1,32 @@
-# 安全模型与漏洞上报 · Security
+# Security Policy
 
-这个工具会**禁用系统的输入设备**，并且以管理员权限常驻。所以它的安全模型值得写清楚：
-它信任什么、不信任什么、出了事怎么收场、以及发现了问题该告诉谁。
+## Reporting a vulnerability
 
-## 这个工具做什么（全部行为清单）
+Please **do not** open a public issue for security problems.
 
-只有四件事，没有第五件：
+This project touches input hooks, display affinity and PnP device state, so a
+security report here can matter. Report privately through GitHub's
+[private vulnerability reporting](https://github.com/LenoLeonLeon/todesk-privacy-guard/security/advisories/new)
+or open a draft security advisory on this repository. Include:
 
-1. **判定**：读进程列表、窗口标题、连接端点、Raw Input 设备信息，判断"是否正在被 ToDesk 远程操控"。
-2. **遮挡**：在本机创建一块全屏窗口（`docs/images/overlay.png` 就是这个画面）。
-3. **锁定**：禁用候选的鼠标/触摸板/触摸屏 PnP 设备；装一个 `WH_KEYBOARD_LL` 钩子吞掉物理按键。
-4. **恢复**：会话结束或收到解锁指令时，逐个 enable 回来、撤掉窗口、清空台账。
+- affected version / commit
+- Windows build and ToDesk version
+- reproduction steps and observed vs expected behaviour
+- whether the issue can be triggered remotely
 
-它**不**做的事：不改 ToDesk、不逆向 ToDesk、不读屏幕内容、不上传任何数据、不联网、
-不修改注册表、不改系统安全设置、不写启动项以外的东西（唯一的持久化是那个计划任务）。
+We aim to acknowledge within 72 hours.
 
-## 安全模型
+## Scope notes
 
-### 信任边界
+- The guard runs in the physical user session; `Ctrl+Alt+Del` is intentionally
+  not intercepted (OS-level safety valve).
+- The overlay uses `WDA_EXCLUDEFROMCAPTURE`; anything that bypasses it is a
+  finding worth reporting.
+- Keyboard hook only swallows non-injected events by design — injected input is
+  allowed through so remote control keeps working.
 
-| 组件 | 信任级别 | 说明 |
-|---|---|---|
-| `sessiondetect.ps1` 的判定 | **不可全信** | 它是启发式的。因此有三道门槛 + 滑动窗口迟滞：单次误判不会锁死你的键鼠。 |
-| `inputlock.ps1` 的台账（`device-state.json`） | **不可全信** | 台账可能被外部改动或截断。所以启动时会把"应锁台数"钉在 `todesk-privacy.expected.json`，与实时台账比对；对不上判 `degraded`，不判 `locked`。 |
-| 覆盖层窗口 | 只影响视觉 | 它不拦任何输入；只吞 `WM_CLOSE`/`SC_CLOSE`。 |
-| 计划任务 | 提权入口 | 以"登录触发 + 最高权限"运行。**能改这个任务的人已经拥有等价的管理员权限**，所以它不是额外的攻击面，但它意味着：安装目录必须不可被普通用户写入。 |
+## Supported versions
 
-### 威胁模型
-
-| 场景 | 是否在范围内 |
+| Version | Supported |
 |---|---|
-| 旁边的**人**偷看屏幕 | ✅ 覆盖层挡住（对抓屏 API 也不可见） |
-| 旁边的**人**碰键鼠 | ✅ 物理输入被吞 / 设备被禁用 |
-| 远程端**录屏** | ❌ 不在范围。远程端看到的是真实桌面，那是它本来就该看到的 |
-| 恶意软件**提权后**篡改守护 | ❌ 不在范围。同等权限下没有防线 |
-| **内核态**注入 / 驱动级远控 | ❌ 不在范围。本工具全靠用户态 API |
-| UAC 安全桌面 / 锁屏 | ❌ 不在范围，系统接管 |
-
-### 已知的绕过与限制（完整版见 [docs/limitations.md](docs/limitations.md)）
-
-- **`Ctrl+Alt+Del` 绕过键盘钩子**：OS 设计如此。这是**安全兜底**，不是漏洞——
-  它就是"键鼠看起来卡死时你还能出来"的那条路。
-- **独占全屏程序**可能盖在黑屏层之上：此时屏幕**不变黑**（键鼠封锁仍生效）。
-- **Raw Input 层面的物理/注入区分是启发式的**：宏键盘、AutoHotkey、自动化脚本的
-  `SendInput` 加上真会话结构，仍可能被误判为远程操控（已用"第 2 次才黑屏、
-  第 3 次才锁"缓解，不会单次误判就锁屏）。
-- **只认 ToDesk**：门槛 A 是"ToDesk 进程在运行"。别的远控软件不会被识别。
-- **多屏未实测**。
-- **降级通知依赖系统通知设置**：关掉通知就收不到 `degraded` 提示，
-  但状态始终写在 `%LOCALAPPDATA%\ToDeskPrivacy\status.json` 里。
-
-### 故障安全方向（fail-safe by design）
-
-设计上所有异常都朝"恢复键鼠"走，而不是朝"继续锁着"走：
-
-- `inputlock -Apply` 失败 → 回滚已禁用的设备（`Restore`）→ 退避 30 秒 → 判 `degraded`；
-- 锁定不完整 → `Restore → Hide → degraded`，退避 60 秒，并写 `status.json`；
-- 守护进程被强杀 → 看门狗 + Job Object 内核回收，2.58 秒内恢复（实测）；
-- 本机出现任何物理输入 → 立即放弃锁定并还屏；
-- **重启一定恢复**：禁用状态不写进硬件，也不写进注册表。
-
-三个安全出口（本机输入 / `Ctrl+Alt+Del` / `tools/emergency-unlock.ps1`）在 README 里有详细写法。
-
-## 支持版本
-
-只有最新的 release tag 会收到安全修复。当前是 `v1.0.0`。
-
-## 上报漏洞
-
-**请不要开公开 issue。**
-
-推荐用 GitHub 的私密渠道：
-[Security Advisories → Report a vulnerability](../../security/advisories/new)。
-
-如果那个入口不可用，请在 issue 区开一个**不含细节**的 issue，只写
-"需要一条私下沟通渠道，涉及安全问题"，维护者会联系你。
-
-请在报告里尽量包含：
-
-1. 受影响的版本 / commit；
-2. Windows 版本、PowerShell 版本（`$PSVersionTable`）、单屏还是多屏；
-3. 复现步骤，以及**你能稳定复现的最小条件**；
-4. 影响判断：是"锁不住"（防护失效）、"解不开"（可用性/安全问题），
-   还是"信息泄露"（本工具不应有这条路径，说明是缺陷）；
-5. 如果是判定误报/漏报，请附 `tools\sessiondetect.ps1 -Explain` 的输出
-   （它会打印每道门槛的判据与当前值，且不写任何文件）。
-
-### 期望的响应
-
-这是一个个人维护的小项目，不承诺 SLA，但会：
-
-- 7 天内确认收到；
-- 复现后给出修复计划或"不在范围"的理由；
-- 修复发布后在 CHANGELOG 的 `Security` 段署名致谢（除非你要求匿名）。
-
-### 请一并告知的情况
-
-下面这些**算安全问题**，请按上面的流程报：
-
-- 覆盖层能被抓屏 API 抓到（即"黑屏保护"实际失效）；
-- 锁定时远程输入被吞（远程端打不了字）；
-- 崩溃/强杀后设备仍处于 Disabled 状态（可能把人锁在门外）；
-- 守护进程可以被低权限用户静默替换或注入；
-- 任何形式的数据外传（本工具不应有任何网络行为）。
+| 1.x | ✅ |

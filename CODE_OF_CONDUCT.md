@@ -1,53 +1,38 @@
-# 行为准则 · Code of Conduct
+# Contributor Covenant Code of Conduct
 
-> 本文是 [Contributor Covenant v2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/)
-> 的精简版，保留原意的核心部分。
+## Our Pledge
 
-## 我们的承诺
+We as members, contributors, and leaders pledge to make participation in our
+community a harassment-free experience for everyone, regardless of age, body
+size, visible or invisible disability, ethnicity, sex characteristics, gender
+identity and expression, level of experience, education, socio-economic status,
+nationality, personal appearance, race, religion, or sexual identity and
+orientation.
 
-为了让每个人都能无顾虑地参与，我们承诺：不论年龄、体型、可见或不可见的残障、
-族裔、性别认同与表达、经验水平、教育程度、社会经济状况、国籍、外貌、种族、
-宗教或性认同与取向，参与本项目的体验都不受骚扰。
+## Our Standards
 
-## 期望的行为
+Examples of behavior that contributes to a positive environment:
 
-- 对他人有同理心与善意。
-- 尊重不同的观点、视角与经历。
-- 给出并坦然接受建设性反馈。
-- 为自己的错误负责，道歉，并从中学习。
-- 关注对整个社区最好的结果，而不只是对个人最好的结果。
+- Demonstrating empathy and kindness toward other people
+- Being respectful of differing opinions, viewpoints, and experiences
+- Giving and gracefully accepting constructive feedback
+- Accepting responsibility and apologizing to those affected by our mistakes
 
-针对本项目，还有两条具体的：
+Examples of unacceptable behavior:
 
-- **技术争议拿证据说话。** 说"这样更安全/更快"请附复现步骤或数字；这个项目的判断
-  都建立在实测之上，请沿用这个习惯。
-- **不要替用户做安全决策。** 涉及锁定键鼠、禁用设备、降级放行这类改动的讨论，
-  请把风险写清楚，而不是替使用者决定"这点风险可以接受"。
+- The use of sexualized language or imagery, and sexual attention or advances
+- Trolling, insulting or derogatory comments, and personal or political attacks
+- Public or private harassment
+- Publishing others' private information without explicit permission
 
-## 不可接受的行为
+## Enforcement
 
-- 性化的语言或图像，以及任何形式的性关注或挑逗。
-- 挑衅、侮辱、贬损的评论，以及人身或政治攻击。
-- 公开或私下的骚扰。
-- 未经明确许可发布他人的私人信息（真实姓名、住址、邮箱、设备标识、内网地址等）。
-- 其他在职业场合中可合理认定为不当的行为。
+Instances of abusive, harassing, or otherwise unacceptable behavior may be
+reported to the project maintainers via the repository's **Security → Report a
+vulnerability** channel or by opening a confidential issue. All complaints will
+be reviewed and investigated promptly and fairly.
 
-## 执行责任
+## Attribution
 
-维护者负责解释并执行本准则，对不当行为可以采取删改评论、关闭 issue/PR、
-临时或永久禁止参与等措施，并会尽量说明理由。
-
-## 适用范围
-
-本准则适用于所有项目空间（issue、PR、discussion、commit、代码注释），
-以及个人在公开场合**代表本项目**时的行为。
-
-## 上报
-
-请通过维护者的 GitHub 主页所列联系方式私下上报（**不要开公开 issue**）。
-所有投诉都会被及时、公正地审阅与处理，维护者有义务尊重上报者的隐私与安全。
-
-## 归属
-
-本准则改编自 [Contributor Covenant](https://www.contributor-covenant.org) v2.1，
-采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可。
+This Code of Conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org),
+version 2.1.
