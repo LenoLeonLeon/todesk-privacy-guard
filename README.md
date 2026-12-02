@@ -11,6 +11,26 @@
 
 ---
 
+<!-- TOC -->
+<details open>
+<summary><b>目录</b></summary>
+
+- [这是什么](#这是什么)
+- [为什么需要它](#为什么需要它)
+- [它是怎么做到的](#它是怎么做到的)
+- [一个有意思的发现：为什么不能直接禁用键盘](#一个有意思的发现为什么不能直接禁用键盘)
+- [安装](#安装)
+- [使用体验（默认参数下的时序）](#使用体验默认参数下的时序)
+- [三个安全出口](#三个安全出口)
+- [可调参数](#可调参数)
+- [实测证据](#实测证据)
+- [已知限制](#已知限制)
+- [兼容性](#兼容性)
+- [免责声明](#免责声明)
+
+</details>
+<!-- /TOC -->
+
 ## 这是什么
 
 一个 Windows 上的小工具。它盯着你的电脑有没有**正在被 ToDesk 远程操控**，一旦确认，就做两件事：
@@ -240,6 +260,10 @@ pwsh -File tools\todesk-privacy.ps1 -Start -DryRun   # 只判定、不动任何�
 - 它**不修改 ToDesk**、不逆向 ToDesk、不绕过任何授权或鉴权，不读取、不传输你的屏幕内容。它只在本机做三件事：判定是否有 ToDesk 会话、盖一层本地窗口、禁用本机输入设备。
 - 它**不是**反监控 / 反取证 / 反管理的工具。在他人设备或受管理的企业设备上使用前，请确认你有权这么做。
 - 按 MIT 许可"按原样"提供，不附带任何担保。锁定键鼠这件事有真实风险（理论上有卡死可能），作者已尽力提供三重安全出口，但**请务必先读上面"三个安全出口"一节**。使用风险自负。
+
+## Star History
+
+[![Star History Chart](https://api.star-history.com/svg?repos=LenoLeonLeon/todesk-privacy-guard&type=Date)](https://star-history.com/#LenoLeonLeon/todesk-privacy-guard&Date) [![CI](https://github.com/LenoLeonLeon/todesk-privacy-guard/actions/workflows/release.yml/badge.svg)](https://github.com/LenoLeonLeon/todesk-privacy-guard/actions/workflows/release.yml)
 
 ## License
 
